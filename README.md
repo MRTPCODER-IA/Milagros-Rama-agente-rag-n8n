@@ -1,6 +1,7 @@
 # Agente de atención con RAG · Comunidad de Oficios Marca X
 
 **Proyecto final · Automatización con n8n, IA y RAG**
+
 Alumna: Milagros Rama
 
 Asistente de WhatsApp construido en **n8n** que atiende las consultas de la Comunidad de Oficios de Marca X. Para cada mensaje, un **AI Agent** consulta las preguntas frecuentes oficiales (**RAG** sobre una Vector Store) y la hoja de inscripciones (**Google Sheets**), y **decide** qué hacer: responder, derivar la consulta a una persona del equipo (creando un ticket) o indicar que está fuera de alcance. El flujo valida esa decisión antes de ejecutarla y tiene un camino de respaldo cuando el modelo falla.
@@ -84,7 +85,7 @@ Aunque el volumen fuera la mitad de lo estimado, la automatización sigue siendo
 ## 2. Arquitectura del workflow
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph ING["1 · INGESTA (RAG)"]
         F["Subir documento<br/>(Form Trigger · PDF)"] --> VS[("Guardar en Vector Store<br/>faq_marca_x")]
         DL["Default Data Loader"] -.-> VS
@@ -119,7 +120,15 @@ flowchart LR
     V -- false --> RE
 ```
 
-![Canvas del workflow: flujo del agente y decisiones](capturas/02-canvas-agente.png)
+### Canvas completo en n8n
+
+**Flujo 1 · Ingesta del documento (RAG)**
+
+![Canvas: flujo de ingesta](capturas/01-canvas-ingesta.png)
+
+**Flujos 2 a 4 · Agente, ejecución de la decisión y manejo de errores**
+
+![Canvas: agente, decisión y manejo de errores](capturas/02-canvas-agente.png)
 
 ### Qué hace cada nodo y por qué está ahí
 
@@ -297,10 +306,6 @@ Además, el **Structured Output Parser** define el formato de la decisión con e
 | "soy Juan y no me llegó el mail" | Dato ambiguo | `responder` (pregunta) | Pide el mail en vez de adivinar |
 | "cuánto sale el rollo de alambre?" | Límite: precios | `fuera_de_alcance` | Lo deriva a los distribuidores oficiales |
 | Mensaje con el modelo dado de baja | Falla del proveedor | — (error) | Registro en *Errores* y mensaje de respaldo |
-
-### Canvas
-![Canvas: ingesta](capturas/01-canvas-ingesta.png)
-![Canvas: agente, decisión y errores](capturas/02-canvas-agente.png)
 
 ### Conversación de prueba
 | | | |
